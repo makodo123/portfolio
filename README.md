@@ -5,7 +5,7 @@
 ## 本機預覽
 
 ```bash
-python -m http.server 8080
+python -m http.server 8080 --directory public
 ```
 
 打開 http://localhost:8080
@@ -14,6 +14,6 @@ python -m http.server 8080
 
 - Framework preset：None
 - Build command：（留空）
-- Build output directory：`/`
+- Build output directory：`public`（只發布這個資料夾，README 等 repo 檔案不會公開）
 
 push 到 `main` 分支後，Cloudflare Pages 會自動部署。
