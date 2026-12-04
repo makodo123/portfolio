@@ -3,9 +3,16 @@
   var buttons = document.querySelectorAll('[data-set-lang]');
 
   function setLang(lang) {
-    root.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    var en = lang === 'en';
+    root.lang = en ? 'en' : 'zh-Hant';
     buttons.forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
+    });
+    document.querySelectorAll('[data-label-en]').forEach(function (el) {
+      el.setAttribute('aria-label', en ? el.dataset.labelEn : el.dataset.labelZh);
+    });
+    document.querySelectorAll('[data-alt-en]').forEach(function (el) {
+      el.alt = en ? el.dataset.altEn : el.dataset.altZh;
     });
     try { localStorage.setItem('lang', lang); } catch (e) {}
   }
@@ -18,18 +25,31 @@
   });
 
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var original = btn.innerHTML;
+    var msg = btn.parentNode.querySelector('.copy-msg');
+    var timer = 0;
+    function say(zh, en) {
+      if (msg) msg.textContent = root.lang === 'en' ? en : zh;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        btn.innerHTML = original;
+        if (msg) msg.textContent = '';
+      }, 2400);
+    }
     btn.addEventListener('click', function () {
       var text = btn.dataset.copy;
       var done = function () {
-        var label = root.lang === 'en' ? 'Copied' : '已複製';
-        var old = btn.innerHTML;
-        btn.textContent = label;
-        setTimeout(function () { btn.innerHTML = old; }, 1600);
+        btn.textContent = root.lang === 'en' ? 'Copied' : '已複製';
+        say('', '');
+      };
+      var fallback = function () {
+        selectEmail();
+        say('已選取 Email，請手動複製', 'Email selected. Copy it manually.');
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () { selectEmail(); });
+        navigator.clipboard.writeText(text).then(done, fallback);
       } else {
-        selectEmail();
+        fallback();
       }
     });
   });
