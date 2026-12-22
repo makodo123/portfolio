@@ -31,6 +31,7 @@
     var msg = btn.parentNode.querySelector('.copy-msg');
     var timer = 0;
     var state = ''; // '', 'ok' or 'fail'
+    btn.hidden = false; // hidden in the HTML because it does nothing without JS
     function render() {
       var en = root.lang === 'en';
       var ok = en ? 'Copied' : '已複製';
@@ -45,7 +46,8 @@
       state = next;
       render();
       clearTimeout(timer);
-      timer = setTimeout(function () { state = ''; render(); }, 2400);
+      // The failure message is a full instruction, so leave more time to read it.
+      timer = setTimeout(function () { state = ''; render(); }, next === 'fail' ? 6000 : 2400);
     }
     onLang.push(function () { if (state) render(); });
     btn.addEventListener('click', function () {

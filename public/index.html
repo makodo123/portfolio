@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>張誠恩 Cheng-En Chang</title>
+<!-- Runs before first paint so returning English readers do not see a flash of Chinese. -->
+<script>try{if(localStorage.getItem('lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
 <meta name="description" content="張誠恩 Cheng-En Chang：資工碩士，7 個寒暑假（合計約 14 個月）3C 產品驗證實習，目標 MIS／IT 維運；用 AI 程式助手做過 2 個 Gemini API 網頁工具。">
 <link rel="canonical" href="https://makodo.ccwu.cc/">
 <meta property="og:type" content="website">
@@ -21,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/style.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main"><span data-zh>跳到主要內容</span><span data-en>Skip to main content</span></a>
@@ -207,7 +209,7 @@
       <p><span data-zh>我正在找 MIS／IT 維運、軟體測試或 AI 應用相關的工作。有適合的職缺，或想看更多細節，寫信給我最快。</span><span data-en>I'm looking for MIS/IT support, software testing or AI application roles. If you have something that fits or want more detail, email is the quickest way to reach me.</span></p>
       <p class="mail">
         <!--email_off--><span id="email">patter891013@gmail.com</span><!--/email_off-->
-        <button type="button" class="copy" data-copy="patter891013@gmail.com"><span data-zh>複製</span><span data-en>Copy</span></button>
+        <button type="button" class="copy" hidden data-copy="patter891013@gmail.com"><span data-zh>複製</span><span data-en>Copy</span></button>
         <span class="copy-msg" role="status" aria-live="polite"></span>
       </p>
       <p class="quick">
@@ -223,6 +225,6 @@
   <p><span data-zh>© 2026 張誠恩。網站架設於 Cloudflare Pages。</span><span data-en>© 2026 Cheng-En Chang. Hosted on Cloudflare Pages.</span></p>
 </footer>
 
-<script src="/main.js?v=6" defer></script>
+<script src="/main.js?v=7" defer></script>
 </body>
 </html>
