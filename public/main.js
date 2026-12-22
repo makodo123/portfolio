@@ -1,6 +1,7 @@
 (function () {
   var root = document.documentElement;
   var buttons = document.querySelectorAll('[data-set-lang]');
+  var onLang = [];
 
   function setLang(lang) {
     var en = lang === 'en';
@@ -14,6 +15,7 @@
     document.querySelectorAll('[data-alt-en]').forEach(function (el) {
       el.alt = en ? el.dataset.altEn : el.dataset.altZh;
     });
+    onLang.forEach(function (f) { f(en); });
     try { localStorage.setItem('lang', lang); } catch (e) {}
   }
 
@@ -28,23 +30,30 @@
     var original = btn.innerHTML;
     var msg = btn.parentNode.querySelector('.copy-msg');
     var timer = 0;
-    function say(zh, en) {
-      if (msg) msg.textContent = root.lang === 'en' ? en : zh;
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        btn.innerHTML = original;
-        if (msg) msg.textContent = '';
-      }, 2400);
+    var state = ''; // '', 'ok' or 'fail'
+    function render() {
+      var en = root.lang === 'en';
+      var ok = en ? 'Copied' : '已複製';
+      if (state === 'ok') btn.textContent = ok; else btn.innerHTML = original;
+      if (!msg) return;
+      // On success the button already shows the result; the message is for screen readers only.
+      msg.classList.toggle('sr', state === 'ok');
+      msg.textContent = state === 'ok' ? ok
+        : state === 'fail' ? (en ? 'Email selected. Copy it manually.' : '已選取 Email，請手動複製') : '';
     }
+    function show(next) {
+      state = next;
+      render();
+      clearTimeout(timer);
+      timer = setTimeout(function () { state = ''; render(); }, 2400);
+    }
+    onLang.push(function () { if (state) render(); });
     btn.addEventListener('click', function () {
       var text = btn.dataset.copy;
-      var done = function () {
-        btn.textContent = root.lang === 'en' ? 'Copied' : '已複製';
-        say('', '');
-      };
+      var done = function () { show('ok'); };
       var fallback = function () {
         selectEmail();
-        say('已選取 Email，請手動複製', 'Email selected. Copy it manually.');
+        show('fail');
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, fallback);
@@ -67,13 +76,17 @@
   var canvas = document.querySelector('.sky');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pts = [], w = 0, h = 0, dpr = 1, raf = 0, visible = true;
+  var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var still = !!motion && motion.matches;
+  var pts = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true;
   var LINK = 130;
 
   function resize() {
     var r = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    // Mobile browsers fire resize when the URL bar hides; keep the stars unless the canvas really changed.
+    if (r.width === w && r.height === h && ratio === dpr) return;
+    dpr = ratio;
     w = r.width; h = r.height;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -114,22 +127,34 @@
     }
   }
 
-  function step() {
+  function step(now) {
+    // Scale by elapsed time so the speed is the same on 60 Hz and 144 Hz screens.
+    var dt = last ? Math.min((now - last) / 16.7, 3) : 1;
+    last = now;
     for (var i = 0; i < pts.length; i++) {
       var p = pts[i];
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < 0) p.vx = Math.abs(p.vx); else if (p.x > w) p.vx = -Math.abs(p.vx);
+      if (p.y < 0) p.vy = Math.abs(p.vy); else if (p.y > h) p.vy = -Math.abs(p.vy);
     }
     draw();
-    raf = visible && !document.hidden ? requestAnimationFrame(step) : 0;
+    raf = visible && !still && !document.hidden ? requestAnimationFrame(step) : 0;
   }
 
-  function start() { if (!still && !raf) raf = requestAnimationFrame(step); }
+  function start() {
+    if (still || raf) return;
+    last = 0;
+    raf = requestAnimationFrame(step);
+  }
 
   resize();
   start();
-  window.addEventListener('resize', function () { resize(); });
+  window.addEventListener('resize', resize);
+  // Also covers hero height changes without a window resize (language switch, late fonts).
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+  if (motion && motion.addEventListener) {
+    motion.addEventListener('change', function () { still = motion.matches; start(); });
+  }
   document.addEventListener('visibilitychange', start);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {

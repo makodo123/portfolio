@@ -10,6 +10,14 @@ python -m http.server 8080 --directory public
 
 打開 http://localhost:8080
 
+## 更新履歷 PDF
+
+Chrome 產生的 PDF 要先修正文字層再放進 `public/`，不然搜尋不到「大學」「工具」這類字：
+
+```bash
+python tools/fix_pdf_text.py 履歷.pdf public/Cheng-En-Chang-resume.pdf
+```
+
 ## 部署（Cloudflare Pages）
 
 - Framework preset：None
