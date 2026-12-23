@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-title-zh="Gemini 逐字稿大師的設計過程｜張誠恩" data-title-en="How Gemini Transcription Master was made | Cheng-En Chang">Gemini 逐字稿大師的設計過程｜張誠恩</title>
+<!-- Runs before first paint: saved language, and saved or system theme. -->
+<script>(function(r,l,t){try{l=localStorage.getItem('lang');t=localStorage.getItem('theme')}catch(e){}if(l==='en')r.lang='en';r.dataset.theme=t==='light'||t==='dark'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
+<meta name="description" content="把長錄音切段、分批送 Gemini 轉成逐字稿的網頁工具：要解決的問題、設計選擇、AI 的分工，以及實際使用後改了什麼。">
+<link rel="canonical" href="https://makodo.ccwu.cc/work/transcription/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://makodo.ccwu.cc/work/transcription/">
+<meta property="og:title" content="Gemini 逐字稿大師的設計過程｜張誠恩">
+<meta property="og:description" content="把長錄音切段、分批送 Gemini 轉成逐字稿的網頁工具：要解決的問題、設計選擇、AI 的分工，以及實際使用後改了什麼。">
+<meta property="og:image" content="https://makodo.ccwu.cc/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main"><span data-zh>跳到主要內容</span><span data-en>Skip to main content</span></a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="張誠恩 Cheng-En Chang，回到首頁" data-label-zh="張誠恩 Cheng-En Chang，回到首頁" data-label-en="張誠恩 Cheng-En Chang, home page">張誠恩</a>
+    <nav class="nav" aria-label="主選單" data-label-zh="主選單" data-label-en="Main menu">
+      <a href="/#about"><span data-zh>關於</span><span data-en>About</span></a>
+      <a href="/#work"><span data-zh>作品</span><span data-en>Work</span></a>
+      <a href="/#notes"><span data-zh>筆記</span><span data-en>Notes</span></a>
+      <a href="/#experience"><span data-zh>經歷</span><span data-en>Experience</span></a>
+      <a href="/#contact"><span data-zh>聯絡</span><span data-en>Contact</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="語言 Language">
+      <button type="button" data-set-lang="zh">中文</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+    <button type="button" class="theme" aria-label="切換深色或淺色" data-label-zh="切換深色或淺色" data-label-en="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.6A9 9 0 0 1 9.4 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.4a.6.6 0 0 0-.7-.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v4h-2V1Zm0 18h2v4h-2v-4ZM1 11h4v2H1v-2Zm18 0h4v2h-4v-2ZM4.9 3.5l2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4Zm12.8 12.8 2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4ZM19.1 3.5l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8ZM6.3 16.3l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8Z"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="page">
+<article class="wrap">
+<p class="back"><a href="/#work"><span data-zh>← 回到作品</span><span data-en>← Back to work</span></a></p>
+<h1><span data-zh><span class="nb">Gemini 逐字稿大師</span><span class="nb">的設計過程</span></span><span data-en>How Gemini Transcription Master was made</span></h1>
+<p class="meta"><span data-zh>個人專案・2026 年 1 月至 9 月，之後持續修正・React・TypeScript・Web Audio API・Gemini API</span><span data-en>Side project · Jan–Sep 2026, fixes since then · React, TypeScript, Web Audio API, Gemini API</span></p>
+<div class="figure"><img src="/img/transcribe.webp" width="1400" height="722" alt="Gemini 逐字稿大師的上傳畫面與使用步驟" data-alt-zh="Gemini 逐字稿大師的上傳畫面與使用步驟" data-alt-en="Gemini Transcription Master: upload screen and steps"></div>
+<h2><span data-zh>要解決的問題</span><span data-en>The problem</span></h2>
+<p><span data-zh>把一小時的錄音一次送給 Gemini，常因為檔案太大或回覆太長而失敗，一失敗就得整段重來。不少現成的轉錄服務要付費，錄音還得多交給一家業者。我想要一個打開網頁就能用、中斷後可以接著跑的工具。</span><span data-en>Sending an hour of audio to Gemini in one go often fails because the file is too big or the reply too long, and then the whole job starts over. Many ready-made services charge money and mean handing the recording to one more company. I wanted something that runs from a web page and can pick up where it stopped.</span></p>
+<h2><span data-zh>怎麼運作</span><span data-en>How it works</span></h2>
+<ol class="flow" aria-label="處理流程" data-label-zh="處理流程" data-label-en="Processing steps">
+  <li><b><span data-zh>切段</span><span data-en>Split</span></b><span data-zh>在瀏覽器裡切成 5 分鐘一段，前後各多帶 10 秒</span><span data-en>Cut into 5-minute chunks in the browser, with 10 extra seconds on each side</span></li>
+  <li><b><span data-zh>轉錄</span><span data-en>Transcribe</span></b><span data-zh>最多 3 段同時送 Gemini</span><span data-en>Up to 3 chunks at a time go to Gemini</span></li>
+  <li><b><span data-zh>接合</span><span data-en>Join</span></b><span data-zh>比對前後段的文字，去掉重複的句子</span><span data-en>Compare the text of neighbouring chunks and drop repeats</span></li>
+  <li><b><span data-zh>校對匯出</span><span data-en>Edit and export</span></b><span data-zh>改文字、時間和講者，匯出 TXT／SRT</span><span data-en>Fix text, times and speakers, then export TXT or SRT</span></li>
+</ol>
+<h2><span data-zh>設計上的選擇</span><span data-en>Design choices</span></h2>
+<ul>
+  <li><span data-zh><b>失敗只重送那一段。</b>每段完成就保存進度，斷線或關掉頁面後，選回同一個檔案就能接著做。</span><span data-en><b>Only the failed chunk is sent again.</b> Progress is saved after every chunk, so after a dropped connection or a closed tab you pick the same file and continue.</span></li>
+  <li><span data-zh><b>5 分鐘一段、同時 3 段。</b>試過 3 分鐘一段、同時 8 段，但 Gemini 會讓請求排隊，總時間沒有變短，所以改回來。</span><span data-en><b>5-minute chunks, 3 at a time.</b> An earlier version used 3-minute chunks, 8 at a time, but Gemini queued the requests and the total time did not drop, so I went back.</span></li>
+  <li><span data-zh><b>沒有後端伺服器。</b>音檔從瀏覽器直接送到 Google，不經過我的伺服器；API Key 只存在使用者自己的瀏覽器。</span><span data-en><b>No back end.</b> Audio goes straight from the browser to Google and never touches my server; the API key stays in the user's own browser.</span></li>
+</ul>
+<h2><span data-zh>我和 AI 的分工</span><span data-en>Who did what</span></h2>
+<p><span data-zh>功能與需求由我規劃，程式由 AI 程式助手（Claude Code、Codex）撰寫，我負責測試、修改與部署。</span><span data-en>I planned the features and requirements. AI coding assistants (Claude Code and Codex) wrote the code. I tested, revised and deployed it.</span></p>
+<h2><span data-zh>遇到的問題和處理</span><span data-en>Problems and fixes</span></h2>
+<dl class="issues">
+  <div><dt><span data-zh>切點上的句子漏掉或重複</span><span data-en>Sentences at a cut went missing or appeared twice</span></dt>
+  <dd><span data-zh>原本照時間硬切，跨過切點的句子會變成兩半。後來每段多帶 10 秒，但 Gemini 給的時間有時會差十秒以上，只看時間還是會接錯，所以改成比對前後段的文字來接。</span><span data-en>Chunks used to be hard cuts, so a sentence across a cut became two halves. Each chunk now carries 10 extra seconds. Gemini's timestamps can still be off by more than ten seconds, so chunks are joined by comparing text instead of trusting the times.</span></dd></div>
+  <div><dt><span data-zh>不同段的兩位講者對調</span><span data-en>The two speakers swapped between chunks</span></dt>
+  <dd><span data-zh>每段是分開辨識的，Gemini 多半照誰先開口來編號。現在可以先填講者的名字和角色；某一段還是標反時，按一個按鈕就能把那段換回來。</span><span data-en>Every chunk is recognised separately, and Gemini tends to number speakers by who talks first. You can now enter names and roles beforehand, and if one chunk is still reversed, one button swaps it back.</span></dd></div>
+  <div><dt><span data-zh>模型忙碌時，重試把免費額度用完</span><span data-en>Retries used up the free quota when the model was busy</span></dt>
+  <dd><span data-zh>忙碌時連續重送，幾秒內就會用掉好幾次額度。改成先等 5 秒，還是忙就把那一段交給另一個模型，並在畫面上說明正在等什麼。</span><span data-en>Resending straight away burned several requests within seconds. It now waits 5 seconds, then hands that chunk to another model if it is still busy, and the screen says what it is waiting for.</span></dd></div>
+  <div><dt><span data-zh>逐字稿夾雜簡體字</span><span data-en>Stray simplified characters</span></dt>
+  <dd><span data-zh>用對照表轉成台灣用字。「皇后」「公里」這類本來就正確的詞不能一起改，所以有些字只在特定詞裡才轉換。</span><span data-en>A conversion table turns them into Taiwanese usage. Words such as 皇后 and 公里 are already correct, so some characters are only changed inside specific words.</span></dd></div>
+</dl>
+<h2><span data-zh>限制</span><span data-en>Limits</span></h2>
+<ul>
+  <li><span data-zh>時間戳記可能有幾秒誤差，講者也可能標錯，重要內容要邊聽邊校對。</span><span data-en>Timestamps can be a few seconds off and speakers can be mislabelled, so proofread anything important against the audio.</span></li>
+  <li><span data-zh>使用免費方案的 API Key 時，Google 可能會用送出的內容改進產品，機密錄音不適合用免費方案。</span><span data-en>With a free-tier API key, Google may use what you send to improve its products, so the free tier is not suitable for confidential recordings.</span></li>
+</ul>
+<p class="next"><a href="https://makodo123.github.io/gemini-Transcription-Master/" target="_blank" rel="noopener"><span data-zh>開啟網站</span><span data-en>Open the app</span></a><a href="https://github.com/makodo123/gemini-Transcription-Master" target="_blank" rel="noopener"><span data-zh>原始碼</span><span data-en>Source code</span></a><a href="/work/smart-invoice/"><span data-zh>下一個作品：統一發票智慧對獎</span><span data-en>Next: Smart Invoice</span></a></p>
+</article>
+</main>
+
+<footer class="foot">
+  <p><span data-zh>© 2026 張誠恩。網站架設於 Cloudflare Pages。</span><span data-en>© 2026 Cheng-En Chang. Hosted on Cloudflare Pages.</span></p>
+</footer>
+
+<script src="/main.js?v=8" defer></script>
+</body>
+</html>

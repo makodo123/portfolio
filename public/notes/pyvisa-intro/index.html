@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-title-zh="用 Python 控制量測儀器：PyVISA 入門｜張誠恩" data-title-en="Controlling instruments with Python: a PyVISA primer | Cheng-En Chang">用 Python 控制量測儀器：PyVISA 入門｜張誠恩</title>
+<!-- Runs before first paint: saved language, and saved or system theme. -->
+<script>(function(r,l,t){try{l=localStorage.getItem('lang');t=localStorage.getItem('theme')}catch(e){}if(l==='en')r.lang='en';r.dataset.theme=t==='light'||t==='dark'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
+<meta name="description" content="沒有實體儀器也能練：用 PyVISA-sim 模擬一台電源，送指令、讀電壓、判定 PASS／FAIL，以及三個容易卡住的地方。">
+<link rel="canonical" href="https://makodo.ccwu.cc/notes/pyvisa-intro/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://makodo.ccwu.cc/notes/pyvisa-intro/">
+<meta property="og:title" content="用 Python 控制量測儀器：PyVISA 入門｜張誠恩">
+<meta property="og:description" content="沒有實體儀器也能練：用 PyVISA-sim 模擬一台電源，送指令、讀電壓、判定 PASS／FAIL，以及三個容易卡住的地方。">
+<meta property="og:image" content="https://makodo.ccwu.cc/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main"><span data-zh>跳到主要內容</span><span data-en>Skip to main content</span></a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="張誠恩 Cheng-En Chang，回到首頁" data-label-zh="張誠恩 Cheng-En Chang，回到首頁" data-label-en="張誠恩 Cheng-En Chang, home page">張誠恩</a>
+    <nav class="nav" aria-label="主選單" data-label-zh="主選單" data-label-en="Main menu">
+      <a href="/#about"><span data-zh>關於</span><span data-en>About</span></a>
+      <a href="/#work"><span data-zh>作品</span><span data-en>Work</span></a>
+      <a href="/#notes"><span data-zh>筆記</span><span data-en>Notes</span></a>
+      <a href="/#experience"><span data-zh>經歷</span><span data-en>Experience</span></a>
+      <a href="/#contact"><span data-zh>聯絡</span><span data-en>Contact</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="語言 Language">
+      <button type="button" data-set-lang="zh">中文</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+    <button type="button" class="theme" aria-label="切換深色或淺色" data-label-zh="切換深色或淺色" data-label-en="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.6A9 9 0 0 1 9.4 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.4a.6.6 0 0 0-.7-.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v4h-2V1Zm0 18h2v4h-2v-4ZM1 11h4v2H1v-2Zm18 0h4v2h-4v-2ZM4.9 3.5l2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4Zm12.8 12.8 2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4ZM19.1 3.5l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8ZM6.3 16.3l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8Z"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="page">
+<article class="wrap">
+<p class="back"><a href="/#notes"><span data-zh>← 回到筆記</span><span data-en>← Back to notes</span></a></p>
+<h1><span data-zh><span class="nb">用 Python 控制量測儀器：</span><span class="nb">PyVISA 入門</span></span><span data-en>Controlling instruments with Python: a PyVISA primer</span></h1>
+<p class="meta"><span data-zh>學習筆記・2026 年 12 月 23 日・由 AI 助手協助整理</span><span data-en>Study note · 23 December 2026 · Written with an AI assistant</span></p>
+<p><span data-zh>測一顆電源時，常常要重複同樣的動作：打開輸出、等它穩定、讀電壓、對照規格、寫下結果。這些步驟可以交給 Python。這篇用模擬的電源走一遍，不需要實體儀器。</span><span data-en>Testing a power supply means repeating the same steps: switch the output on, wait for it to settle, read the voltage, compare it with the spec, write it down. Python can do these. This note walks through them with a simulated supply, so no instrument is needed.</span></p>
+<h2><span data-zh>先認識三個名詞</span><span data-en>Three terms first</span></h2>
+<ul>
+  <li><span data-zh><b>VISA</b>：電腦和儀器溝通的共通介面。不管儀器接的是 USB、網路線、GPIB 還是序列埠，寫法都差不多。</span><span data-en><b>VISA</b>: a common interface between computers and instruments. The code looks much the same over USB, Ethernet, GPIB or serial.</span></li>
+  <li><span data-zh><b>PyVISA</b>：在 Python 裡使用 VISA 的套件。</span><span data-en><b>PyVISA</b>: the Python package for using VISA.</span></li>
+  <li><span data-zh><b>SCPI</b>：很多儀器共用的文字指令格式，例如 <code>MEAS:VOLT?</code> 是量電壓。有問號的會回傳結果，沒有的只是下命令。</span><span data-en><b>SCPI</b>: a text command format shared by many instruments. <code>MEAS:VOLT?</code>, for example, measures voltage. Commands with a question mark return an answer; the others just do something.</span></li>
+</ul>
+<h2><span data-zh>安裝</span><span data-en>Install</span></h2>
+<p><span data-zh><code>pyvisa-sim</code> 是用來模擬儀器的套件。</span><span data-en><code>pyvisa-sim</code> is the package that simulates instruments.</span></p>
+<pre tabindex="0" role="region" aria-label="安裝指令" data-label-zh="安裝指令" data-label-en="Install command"><code>pip install pyvisa pyvisa-sim</code></pre>
+<h2><span data-zh>做一台模擬電源</span><span data-en>Make a simulated supply</span></h2>
+<p><span data-zh>把下面內容存成 <code>sim.yaml</code>。<code>q</code> 是收到的指令，<code>r</code> 是要回的內容；沒有 <code>r</code> 的指令不會回傳。</span><span data-en>Save this as <code>sim.yaml</code>. <code>q</code> is the command it receives and <code>r</code> is the reply; a command without <code>r</code> returns nothing.</span></p>
+<pre tabindex="0" role="region" aria-label="sim.yaml 的內容" data-label-zh="sim.yaml 的內容" data-label-en="Contents of sim.yaml"><code>spec: &quot;1.1&quot;
+devices:
+  demo supply:
+    eom:
+      TCPIP INSTR: {q: &quot;\n&quot;, r: &quot;\n&quot;}
+    dialogues:
+      - {q: &quot;*IDN?&quot;, r: &quot;DEMO,PSU-1,0001,1.0&quot;}
+      - {q: &quot;*OPC?&quot;, r: &quot;1&quot;}
+      - {q: &quot;MEAS:VOLT?&quot;, r: &quot;+1.198700E+01&quot;}
+      - {q: &quot;OUTP 1&quot;}
+      - {q: &quot;OUTP 0&quot;}
+resources:
+  TCPIP0::192.0.2.10::inst0::INSTR:
+    device: demo supply</code></pre>
+<h2><span data-zh>讀電壓並判定</span><span data-en>Read the voltage and judge it</span></h2>
+<p><span data-zh>在同一個資料夾存成 <code>note.py</code>，再執行 <code>python note.py</code>。規格用 12 V ±5% 當例子，也就是 11.4 到 12.6 V。</span><span data-en>Save this as <code>note.py</code> in the same folder and run <code>python note.py</code>. The example spec is 12 V ±5%, which is 11.4 to 12.6 V.</span></p>
+<pre tabindex="0" role="region" aria-label="note.py 的內容" data-label-zh="note.py 的內容" data-label-en="Contents of note.py"><code>import pyvisa
+
+LOW, HIGH = 11.4, 12.6   # 12 V ±5%
+
+rm = pyvisa.ResourceManager(&quot;sim.yaml@sim&quot;)
+print(rm.list_resources())
+
+psu = rm.open_resource(
+    &quot;TCPIP0::192.0.2.10::inst0::INSTR&quot;,
+    read_termination=&quot;\n&quot;,
+    write_termination=&quot;\n&quot;,
+    timeout=3000,
+)
+
+try:
+    print(psu.query(&quot;*IDN?&quot;))
+    psu.write(&quot;OUTP 1&quot;)
+    psu.query(&quot;*OPC?&quot;)
+    reply = psu.query(&quot;MEAS:VOLT?&quot;)
+    volt = float(reply)
+    result = &quot;PASS&quot; if LOW &lt;= volt &lt;= HIGH else &quot;FAIL&quot;
+    print(repr(reply), volt, result)
+finally:
+    psu.write(&quot;OUTP 0&quot;)
+    psu.close()
+    rm.close()</code></pre>
+<p class="cap"><span data-zh>執行結果：</span><span data-en>Output:</span></p>
+<pre tabindex="0" role="region" aria-label="執行結果" data-label-zh="執行結果" data-label-en="Output"><code>(&#x27;TCPIP0::192.0.2.10::inst0::INSTR&#x27;,)
+DEMO,PSU-1,0001,1.0
+&#x27;+1.198700E+01&#x27; 11.987 PASS</code></pre>
+<ul>
+  <li><span data-zh><code>*IDN?</code> 問儀器是誰，通常第一個送，用來確認連到對的那台。</span><span data-en><code>*IDN?</code> asks the instrument who it is. It usually goes first, to confirm you reached the right one.</span></li>
+  <li><span data-zh><code>*OPC?</code> 等前面的動作做完才會回 <code>1</code>，比固定等幾秒可靠。</span><span data-en><code>*OPC?</code> only answers <code>1</code> when the previous operation has finished, which is more reliable than waiting a fixed number of seconds.</span></li>
+  <li><span data-zh><code>write</code> 只送出指令，<code>query</code> 是送出後再讀回覆。</span><span data-en><code>write</code> only sends; <code>query</code> sends and then reads the reply.</span></li>
+</ul>
+<h2><span data-zh>三個容易卡住的地方</span><span data-en>Three places to get stuck</span></h2>
+<dl class="issues">
+  <div><dt><span data-zh>1. 結尾字元不對，一直逾時</span><span data-en>1. Wrong termination character, so it times out</span></dt>
+  <dd><span data-zh>儀器靠結尾字元判斷一句指令送完了。PyVISA 預設送 <code>\r\n</code>，這台模擬電源只認 <code>\n</code>。拿掉 <code>write_termination</code> 再跑一次，指令會多出一個 <code>\r</code> 而對不上，等不到回覆就出現 <code>VI_ERROR_TMO</code>。</span><span data-en>The instrument uses an end character to know a command is complete. PyVISA sends <code>\r\n</code> by default, while this simulated supply expects <code>\n</code>. Remove <code>write_termination</code> and run it again: the extra <code>\r</code> means the command no longer matches, no reply comes, and you get <code>VI_ERROR_TMO</code>.</span></dd></div>
+  <div><dt><span data-zh>2. 回傳的是文字，不是數字</span><span data-en>2. The reply is text, not a number</span></dt>
+  <dd><span data-zh>讀回來的是 <code>'+1.198700E+01'</code> 這樣的字串，要先用 <code>float()</code> 轉換。直接拿字串比大小會出錯：<code>"9.5" &gt; "11.4"</code> 在 Python 裡是 <code>True</code>，因為它是從第一個字開始比。</span><span data-en>What comes back is a string such as <code>'+1.198700E+01'</code>, so convert it with <code>float()</code>. Comparing strings goes wrong: <code>"9.5" &gt; "11.4"</code> is <code>True</code> in Python because it compares character by character.</span></dd></div>
+  <div><dt><span data-zh>3. 程式中途出錯，輸出還開著</span><span data-en>3. The program fails and the output stays on</span></dt>
+  <dd><span data-zh>把關閉輸出寫在 <code>finally</code> 裡，不管中間有沒有出錯都會執行。接上實體電源時，這一步關係到安全。</span><span data-en>Put the switch-off in <code>finally</code> so it runs whether or not something failed. With a real supply this is a safety matter.</span></dd></div>
+</dl>
+<h2><span data-zh>換成真的儀器</span><span data-en>Switching to a real instrument</span></h2>
+<ul>
+  <li><span data-zh>電腦要先裝 VISA 程式庫，例如 NI-VISA 或 Keysight IO Libraries；也可以用純 Python 的 <code>pyvisa-py</code>，但它只支援部分功能。</span><span data-en>Install a VISA library first, such as NI-VISA or Keysight IO Libraries. The pure-Python <code>pyvisa-py</code> also works but supports only part of VISA.</span></li>
+  <li><span data-zh>把 <code>ResourceManager("sim.yaml@sim")</code> 改成 <code>ResourceManager()</code>，用 <code>list_resources()</code> 找到儀器的位址。</span><span data-en>Change <code>ResourceManager("sim.yaml@sim")</code> to <code>ResourceManager()</code> and use <code>list_resources()</code> to find the address.</span></li>
+  <li><span data-zh>指令名稱以該型號的 Programming Guide 為準，不同廠牌會有差異。接上待測物之前，先確認電壓和電流限制。</span><span data-en>Follow the programming guide for that model, because commands differ between makers. Check the voltage and current limits before connecting anything.</span></li>
+</ul>
+<h2><span data-zh>參考資料</span><span data-en>References</span></h2>
+<ul>
+  <li><a href="https://pyvisa.readthedocs.io/en/latest/" target="_blank" rel="noopener"><span data-zh>PyVISA 官方文件</span><span data-en>PyVISA documentation</span></a></li>
+  <li><a href="https://pyvisa.readthedocs.io/projects/pyvisa-sim/en/latest/" target="_blank" rel="noopener"><span data-zh>PyVISA-sim 官方文件</span><span data-en>PyVISA-sim documentation</span></a></li>
+  <li><a href="https://www.ivifoundation.org/About-IVI/scpi.html" target="_blank" rel="noopener"><span data-zh>IVI Foundation：SCPI</span><span data-en>IVI Foundation: SCPI</span></a></li>
+</ul>
+<p class="meta"><span data-zh>程式在 Python 3.14、PyVISA 1.16.2、PyVISA-sim 0.7.1 上執行過。</span><span data-en>The code was run on Python 3.14, PyVISA 1.16.2 and PyVISA-sim 0.7.1.</span></p>
+</article>
+</main>
+
+<footer class="foot">
+  <p><span data-zh>© 2026 張誠恩。網站架設於 Cloudflare Pages。</span><span data-en>© 2026 Cheng-En Chang. Hosted on Cloudflare Pages.</span></p>
+</footer>
+
+<script src="/main.js?v=8" defer></script>
+</body>
+</html>

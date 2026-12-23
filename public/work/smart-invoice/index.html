@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-title-zh="統一發票智慧對獎的設計過程｜張誠恩" data-title-en="How Smart Invoice was made | Cheng-En Chang">統一發票智慧對獎的設計過程｜張誠恩</title>
+<!-- Runs before first paint: saved language, and saved or system theme. -->
+<script>(function(r,l,t){try{l=localStorage.getItem('lang');t=localStorage.getItem('theme')}catch(e){}if(l==='en')r.lang='en';r.dataset.theme=t==='light'||t==='dark'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
+<meta name="description" content="用輸入號碼、QR Code 或 Gmail 對統一發票的網頁工具：要解決的問題、設計選擇、AI 的分工，以及實際使用後改了什麼。">
+<link rel="canonical" href="https://makodo.ccwu.cc/work/smart-invoice/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://makodo.ccwu.cc/work/smart-invoice/">
+<meta property="og:title" content="統一發票智慧對獎的設計過程｜張誠恩">
+<meta property="og:description" content="用輸入號碼、QR Code 或 Gmail 對統一發票的網頁工具：要解決的問題、設計選擇、AI 的分工，以及實際使用後改了什麼。">
+<meta property="og:image" content="https://makodo.ccwu.cc/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main"><span data-zh>跳到主要內容</span><span data-en>Skip to main content</span></a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="張誠恩 Cheng-En Chang，回到首頁" data-label-zh="張誠恩 Cheng-En Chang，回到首頁" data-label-en="張誠恩 Cheng-En Chang, home page">張誠恩</a>
+    <nav class="nav" aria-label="主選單" data-label-zh="主選單" data-label-en="Main menu">
+      <a href="/#about"><span data-zh>關於</span><span data-en>About</span></a>
+      <a href="/#work"><span data-zh>作品</span><span data-en>Work</span></a>
+      <a href="/#notes"><span data-zh>筆記</span><span data-en>Notes</span></a>
+      <a href="/#experience"><span data-zh>經歷</span><span data-en>Experience</span></a>
+      <a href="/#contact"><span data-zh>聯絡</span><span data-en>Contact</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="語言 Language">
+      <button type="button" data-set-lang="zh">中文</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+    <button type="button" class="theme" aria-label="切換深色或淺色" data-label-zh="切換深色或淺色" data-label-en="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.6A9 9 0 0 1 9.4 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.4a.6.6 0 0 0-.7-.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v4h-2V1Zm0 18h2v4h-2v-4ZM1 11h4v2H1v-2Zm18 0h4v2h-4v-2ZM4.9 3.5l2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4Zm12.8 12.8 2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4ZM19.1 3.5l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8ZM6.3 16.3l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8Z"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="page">
+<article class="wrap">
+<p class="back"><a href="/#work"><span data-zh>← 回到作品</span><span data-en>← Back to work</span></a></p>
+<h1><span data-zh><span class="nb">統一發票智慧對獎</span><span class="nb">的設計過程</span></span><span data-en>How Smart Invoice was made</span></h1>
+<p class="meta"><span data-zh>個人專案・2026 年 1 月至 9 月，之後持續修正・React・TypeScript・Vite・GitHub Actions・Gmail API</span><span data-en>Side project · Jan–Sep 2026, fixes since then · React, TypeScript, Vite, GitHub Actions, Gmail API</span></p>
+<div class="figure"><img src="/img/invoice.webp" width="1400" height="1050" alt="統一發票智慧對獎的快速對獎與開獎號碼畫面" data-alt-zh="統一發票智慧對獎的快速對獎與開獎號碼畫面" data-alt-en="Smart Invoice: quick check and winning numbers screen"></div>
+<h2><span data-zh>要解決的問題</span><span data-en>The problem</span></h2>
+<p><span data-zh>統一發票每兩個月開獎一次，一張一張對很花時間，也容易看錯；電子發票寄到 Gmail，更容易忘記對。我也不想把發票和信箱資料交給來源不明的第三方工具。</span><span data-en>Taiwan's receipt lottery is drawn every two months. Checking receipts one by one is slow and easy to get wrong, and e-invoices sent to Gmail are easy to forget. I also didn't want to give my receipts and inbox to a third-party tool I couldn't vouch for.</span></p>
+<h2><span data-zh>怎麼運作</span><span data-en>How it works</span></h2>
+<ol class="flow" aria-label="處理流程" data-label-zh="處理流程" data-label-en="Processing steps">
+  <li><b><span data-zh>讀發票</span><span data-en>Read</span></b><span data-zh>輸入號碼、掃 QR Code，或授權讀取 Gmail</span><span data-en>Type the number, scan the QR code, or allow it to read Gmail</span></li>
+  <li><b><span data-zh>找期別</span><span data-en>Find the draw</span></b><span data-zh>依發票日期選對應的開獎期別</span><span data-en>Pick the draw that matches the invoice date</span></li>
+  <li><b><span data-zh>對獎</span><span data-en>Match</span></b><span data-zh>從特別獎比到六獎</span><span data-en>Compare from the top prize down to the sixth</span></li>
+  <li><b><span data-zh>領獎資訊</span><span data-en>Claim</span></b><span data-zh>顯示預估實拿金額、應備文件和期限</span><span data-en>Show the estimated payout, documents needed and deadline</span></li>
+</ol>
+<h2><span data-zh>設計上的選擇</span><span data-en>Design choices</span></h2>
+<ul>
+  <li><span data-zh><b>獎號取期別最新的一份。</b>開獎資料有多個來源，同時去問，再採用期別最新的那份；全部連不上時用上次下載的，並在畫面上提示。</span><span data-en><b>The newest draw wins.</b> Several sources are asked at once and the one with the latest draw is used. If none respond, the last downloaded numbers are used and the screen says so.</span></li>
+  <li><span data-zh><b>掃 QR Code 不用 AI。</b>發票的 QR Code 在瀏覽器裡就能讀，讀不到才交給 Gemini 看照片。</span><span data-en><b>No AI for QR codes.</b> The browser can read them by itself; Gemini only looks at the photo when that fails.</span></li>
+  <li><span data-zh><b>Gmail 只要唯讀權限。</b>信件在瀏覽器裡處理，存取權杖只放在記憶體，關掉網頁就消失。</span><span data-en><b>Read-only Gmail access.</b> Mail is processed in the browser, and the access token lives in memory only and is gone when the page closes.</span></li>
+</ul>
+<h2><span data-zh>我和 AI 的分工</span><span data-en>Who did what</span></h2>
+<p><span data-zh>功能與需求由我規劃，程式由 AI 程式助手（Claude Code、Codex）撰寫，我負責測試、修改與部署。對獎邏輯另外用 AI 產生的自動化測試檢查，包含財政部真實開獎號碼和每個獎級的邊界。</span><span data-en>I planned the features and requirements. AI coding assistants (Claude Code and Codex) wrote the code. I tested, revised and deployed it. The matching logic is also checked by AI-generated automated tests, including real draws and every prize-tier boundary.</span></p>
+<h2><span data-zh>遇到的問題和處理</span><span data-en>Problems and fixes</span></h2>
+<dl class="issues">
+  <div><dt><span data-zh>瀏覽器不能直接讀財政部的開獎資料</span><span data-en>The browser cannot read the official data directly</span></dt>
+  <dd><span data-zh>官方網址不允許其他網站的網頁直接讀取。改用 GitHub Actions 每天抓一份放在自己的網站上，開獎日下午起每小時再抓一次。</span><span data-en>The official address does not let pages on other sites read it. GitHub Actions now fetches a copy to my own site every day, and hourly from the afternoon on draw days.</span></dd></div>
+  <div><dt><span data-zh>照片裡有兩個 QR Code 就讀不到</span><span data-en>Photos with both QR codes could not be read</span></dt>
+  <dd><span data-zh>電子發票有左右兩個 QR Code，發票號碼在左邊那個。照片同時拍到兩個時會辨識失敗，改成分區掃描，找出左邊的那一個。</span><span data-en>An e-invoice carries two QR codes and the number is in the left one. Photos showing both failed, so the picture is now scanned in regions to find the left code.</span></dd></div>
+  <div><dt><span data-zh>把訂單編號當成發票號碼</span><span data-en>Order numbers were taken for invoice numbers</span></dt>
+  <dd><span data-zh>有些訂單編號的格式和發票號碼一樣。信裡有標「發票號碼」時，現在只採用標示的那個號碼。</span><span data-en>Some order numbers have the same format as invoice numbers. When a mail labels the invoice number, only the labelled one is used.</span></dd></div>
+  <div><dt><span data-zh>開獎後還在對上一期</span><span data-en>Still checking the previous draw after a new one</span></dt>
+  <dd><span data-zh>開獎後回到網站的人會停在上一期，新發票就會對錯號碼。現在會自動切到最新一期；對的時候還沒開獎的發票，開獎後也會重新對一次。</span><span data-en>People coming back after a draw stayed on the old one, so new receipts were checked against the wrong numbers. It now moves to the latest draw, and receipts entered before their draw are checked again afterwards.</span></dd></div>
+</dl>
+<h2><span data-zh>限制</span><span data-en>Limits</span></h2>
+<ul>
+  <li><span data-zh>只比對特別獎到六獎，不包含「雲端發票專屬獎」。</span><span data-en>It covers the top prize to the sixth prize, not the separate cloud-invoice prizes.</span></li>
+  <li><span data-zh>結果僅供參考，請以財政部公告為準。</span><span data-en>Results are for reference; the Ministry of Finance announcement is authoritative.</span></li>
+</ul>
+<p class="next"><a href="https://makodo123.github.io/smart-invoice/" target="_blank" rel="noopener"><span data-zh>開啟網站</span><span data-en>Open the app</span></a><a href="https://github.com/makodo123/smart-invoice" target="_blank" rel="noopener"><span data-zh>原始碼</span><span data-en>Source code</span></a><a href="/work/transcription/"><span data-zh>另一個作品：Gemini 逐字稿大師</span><span data-en>Next: Gemini Transcription Master</span></a></p>
+</article>
+</main>
+
+<footer class="foot">
+  <p><span data-zh>© 2026 張誠恩。網站架設於 Cloudflare Pages。</span><span data-en>© 2026 Cheng-En Chang. Hosted on Cloudflare Pages.</span></p>
+</footer>
+
+<script src="/main.js?v=8" defer></script>
+</body>
+</html>

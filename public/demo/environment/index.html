@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-title-zh="智慧環境監控：互動展示｜張誠恩" data-title-en="Smart environment monitoring: interactive demo | Cheng-En Chang">智慧環境監控：互動展示｜張誠恩</title>
+<!-- Runs before first paint: saved language, and saved or system theme. -->
+<script>(function(r,l,t){try{l=localStorage.getItem('lang');t=localStorage.getItem('theme')}catch(e){}if(l==='en')r.lang='en';r.dataset.theme=t==='light'||t==='dark'?t:window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'})(document.documentElement)</script>
+<meta name="description" content="大學專題「智慧環境監控系統」的互動展示：用模擬資料重現感測器數值超過門檻、再用 LINE 通知的流程。">
+<link rel="canonical" href="https://makodo.ccwu.cc/demo/environment/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://makodo.ccwu.cc/demo/environment/">
+<meta property="og:title" content="智慧環境監控：互動展示｜張誠恩">
+<meta property="og:description" content="大學專題「智慧環境監控系統」的互動展示：用模擬資料重現感測器數值超過門檻、再用 LINE 通知的流程。">
+<meta property="og:image" content="https://makodo.ccwu.cc/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main"><span data-zh>跳到主要內容</span><span data-en>Skip to main content</span></a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="張誠恩 Cheng-En Chang，回到首頁" data-label-zh="張誠恩 Cheng-En Chang，回到首頁" data-label-en="張誠恩 Cheng-En Chang, home page">張誠恩</a>
+    <nav class="nav" aria-label="主選單" data-label-zh="主選單" data-label-en="Main menu">
+      <a href="/#about"><span data-zh>關於</span><span data-en>About</span></a>
+      <a href="/#work"><span data-zh>作品</span><span data-en>Work</span></a>
+      <a href="/#notes"><span data-zh>筆記</span><span data-en>Notes</span></a>
+      <a href="/#experience"><span data-zh>經歷</span><span data-en>Experience</span></a>
+      <a href="/#contact"><span data-zh>聯絡</span><span data-en>Contact</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="語言 Language">
+      <button type="button" data-set-lang="zh">中文</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+    <button type="button" class="theme" aria-label="切換深色或淺色" data-label-zh="切換深色或淺色" data-label-en="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.6A9 9 0 0 1 9.4 3a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.7 15.4a.6.6 0 0 0-.7-.8Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v4h-2V1Zm0 18h2v4h-2v-4ZM1 11h4v2H1v-2Zm18 0h4v2h-4v-2ZM4.9 3.5l2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4Zm12.8 12.8 2.8 2.8-1.4 1.4-2.8-2.8 1.4-1.4ZM19.1 3.5l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8ZM6.3 16.3l1.4 1.4-2.8 2.8-1.4-1.4 2.8-2.8Z"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="page">
+<article class="wrap wide">
+<p class="back"><a href="/#experience"><span data-zh>← 回到經歷</span><span data-en>← Back to experience</span></a></p>
+<h1><span data-zh>智慧環境監控：互動展示</span><span data-en>Smart environment monitoring: interactive demo</span></h1>
+<p class="sim-tag"><span data-zh>模擬資料</span><span data-en>Simulated data</span></p>
+<p><span data-zh>這是大學專題「智慧環境監控系統」（三人小組，2023 年 5 月）的概念展示。數字由瀏覽器即時產生，不是感測器的實際讀值，也不是當時的系統畫面。</span><span data-en>A concept demo of my capstone, a smart environment monitoring system (team of three, May 2023). The numbers are generated in your browser. They are not real sensor readings, and this is not the original interface.</span></p>
+<p><span data-zh>試試看：關上窗戶，二氧化碳會慢慢上升，超過門檻就會收到通知；打開窗戶通風後會降下來。畫面上的 1 秒代表現場的 1 分鐘。</span><span data-en>Try it: with the window closed, CO₂ slowly climbs and an alert arrives once it passes the limit. Open the window and it comes back down. One second here stands for one minute in the room.</span></p>
+<noscript><p class="box"><span data-zh>這個展示需要開啟 JavaScript。</span><span data-en>This demo needs JavaScript.</span></p></noscript>
+<div class="sim-bar" role="group" aria-label="現場狀況" data-label-zh="現場狀況" data-label-en="Room conditions">
+  <button type="button" id="b-window" aria-pressed="false"><span data-zh>打開窗戶</span><span data-en>Open window</span></button>
+  <button type="button" id="b-ac" aria-pressed="false"><span data-zh>開冷氣</span><span data-en>Air conditioning on</span></button>
+  <button type="button" id="b-pause" aria-pressed="false"><span data-zh>暫停</span><span data-en>Pause</span></button>
+</div>
+<div class="sim">
+<div class="phone">
+  <h2 id="h-chat"><span data-zh>LINE 通知（示意）</span><span data-en>LINE alerts (mock-up)</span></h2>
+  <ol class="chat" tabindex="0" aria-labelledby="h-chat" aria-live="polite"><li class="empty"><span data-zh>還沒有通知</span><span data-en>No alerts yet</span></li></ol>
+</div>
+<div class="sim-charts">
+<section class="sensor" data-sensor="co2" aria-labelledby="s-co2">
+  <div class="sensor-top">
+    <h2 id="s-co2"><span data-zh>二氧化碳</span><span data-en>CO₂</span></h2>
+    <p class="reading"><span class="now">–</span> <small>ppm</small><span class="over" hidden><span data-zh>▲ 超過門檻</span><span data-en>▲ Over limit</span></span></p>
+  </div>
+  <div class="plot">
+    <span class="y-max">2000</span><span class="y-min">400</span>
+    <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><line class="grid" x1="0" x2="300" y1="4" y2="4"/><line class="grid" x1="0" x2="300" y1="92" y2="92"/><line class="limit" x1="0" x2="300"/><polyline class="trace"/><line class="cross" y1="0" y2="96" visibility="hidden"/></svg>
+    <span class="tip" hidden></span>
+    <div class="x-axis" aria-hidden="true"><span><span data-zh>60 分鐘前</span><span data-en>60 min ago</span></span><span><span data-zh>現在</span><span data-en>Now</span></span></div>
+  </div>
+  <div class="limit-row"><label for="l-co2"><span data-zh>通知門檻</span><span data-en>Alert above</span></label><input id="l-co2" type="range" min="800" max="1800" step="50" value="1000"><output for="l-co2">1000 ppm</output></div>
+</section>
+<section class="sensor" data-sensor="temp" aria-labelledby="s-temp">
+  <div class="sensor-top">
+    <h2 id="s-temp"><span data-zh>溫度</span><span data-en>Temperature</span></h2>
+    <p class="reading"><span class="now">–</span> <small>°C</small><span class="over" hidden><span data-zh>▲ 超過門檻</span><span data-en>▲ Over limit</span></span></p>
+  </div>
+  <div class="plot">
+    <span class="y-max">36</span><span class="y-min">20</span>
+    <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><line class="grid" x1="0" x2="300" y1="4" y2="4"/><line class="grid" x1="0" x2="300" y1="92" y2="92"/><line class="limit" x1="0" x2="300"/><polyline class="trace"/><line class="cross" y1="0" y2="96" visibility="hidden"/></svg>
+    <span class="tip" hidden></span>
+    <div class="x-axis" aria-hidden="true"><span><span data-zh>60 分鐘前</span><span data-en>60 min ago</span></span><span><span data-zh>現在</span><span data-en>Now</span></span></div>
+  </div>
+  <div class="limit-row"><label for="l-temp"><span data-zh>通知門檻</span><span data-en>Alert above</span></label><input id="l-temp" type="range" min="24" max="34" step="0.5" value="30"><output for="l-temp">30 °C</output></div>
+</section>
+<section class="sensor" data-sensor="hum" aria-labelledby="s-hum">
+  <div class="sensor-top">
+    <h2 id="s-hum"><span data-zh>濕度</span><span data-en>Humidity</span></h2>
+    <p class="reading"><span class="now">–</span> <small>%</small><span class="over" hidden><span data-zh>▲ 超過門檻</span><span data-en>▲ Over limit</span></span></p>
+  </div>
+  <div class="plot">
+    <span class="y-max">90</span><span class="y-min">30</span>
+    <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><line class="grid" x1="0" x2="300" y1="4" y2="4"/><line class="grid" x1="0" x2="300" y1="92" y2="92"/><line class="limit" x1="0" x2="300"/><polyline class="trace"/><line class="cross" y1="0" y2="96" visibility="hidden"/></svg>
+    <span class="tip" hidden></span>
+    <div class="x-axis" aria-hidden="true"><span><span data-zh>60 分鐘前</span><span data-en>60 min ago</span></span><span><span data-zh>現在</span><span data-en>Now</span></span></div>
+  </div>
+  <div class="limit-row"><label for="l-hum"><span data-zh>通知門檻</span><span data-en>Alert above</span></label><input id="l-hum" type="range" min="50" max="85" step="1" value="75"><output for="l-hum">75 %</output></div>
+</section>
+</div>
+</div>
+<h2><span data-zh>最近收到的 MQTT 訊息</span><span data-en>Latest MQTT messages</span></h2>
+<p><span data-zh>左邊是主題，右邊是數值。主題名稱是這個展示取的。</span><span data-en>Topic on the left, value on the right. The topic names were made up for this demo.</span></p>
+<pre class="log" tabindex="0" role="region" aria-label="最近的 MQTT 訊息" data-label-zh="最近的 MQTT 訊息" data-label-en="Latest MQTT messages"><code></code></pre>
+<h2><span data-zh>資料怎麼走</span><span data-en>How the data travels</span></h2>
+<ol class="flow" aria-label="資料流程" data-label-zh="資料流程" data-label-en="Data flow">
+  <li><b><span data-zh>感測器</span><span data-en>Sensors</span></b><span data-zh>溫濕度、空氣品質、二氧化碳</span><span data-en>Temperature/humidity, air quality, CO₂</span></li>
+  <li><b><span data-zh>ESP32</span><span data-en>ESP32</span></b><span data-zh>讀取數值，連上 Wi-Fi</span><span data-en>Reads the values and joins Wi-Fi</span></li>
+  <li><b><span data-zh>MQTT</span><span data-en>MQTT</span></b><span data-zh>把每個數值發佈到對應的主題</span><span data-en>Publishes each value to its topic</span></li>
+  <li><b><span data-zh>LINE</span><span data-en>LINE</span></b><span data-zh>查詢數值，超過門檻時通知</span><span data-en>Answers queries and alerts over the limit</span></li>
+</ol>
+<h2><span data-zh>我負責的部分</span><span data-en>My part</span></h2>
+<ul>
+  <li><span data-zh>感測器接線（ESP32 搭配溫濕度、空氣品質、二氧化碳感測器）。</span><span data-en>Sensor wiring (ESP32 with temperature/humidity, air-quality and CO₂ sensors).</span></li>
+  <li><span data-zh>MQTT 資料傳輸。</span><span data-en>MQTT data transfer.</span></li>
+  <li><span data-zh>LINE Bot，並用 Cloudflare Tunnel 讓它的 webhook 收得到訊息。</span><span data-en>The LINE Bot, with a Cloudflare Tunnel so its webhook could receive messages.</span></li>
+</ul>
+<p><span data-zh>儀表板、資料庫和冷氣、窗戶的控制由組員負責。長時間監測時遇過 ESP32 因 Wi-Fi 訊號弱而斷線，加裝外接天線後解決。</span><span data-en>My teammates handled the dashboard, the database and the air-conditioner and window control. During long-term monitoring the ESP32 dropped off Wi-Fi because of a weak signal; adding an external antenna fixed it.</span></p>
+<p class="meta"><span data-zh>這個展示頁由 AI 程式助手撰寫。通知門檻和數值變化的速度是為了展示而設定的，不是專題當時的設定。</span><span data-en>This demo page was written by an AI coding assistant. The limits and the speed of change were chosen for the demo and are not the capstone's settings.</span></p>
+</article>
+</main>
+
+<footer class="foot">
+  <p><span data-zh>© 2026 張誠恩。網站架設於 Cloudflare Pages。</span><span data-en>© 2026 Cheng-En Chang. Hosted on Cloudflare Pages.</span></p>
+</footer>
+
+<script src="/main.js?v=8" defer></script>
+<script src="/demo/environment/demo.js?v=1" defer></script>
+</body>
+</html>

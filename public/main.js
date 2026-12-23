@@ -15,6 +15,8 @@
     document.querySelectorAll('[data-alt-en]').forEach(function (el) {
       el.alt = en ? el.dataset.altEn : el.dataset.altZh;
     });
+    var title = document.querySelector('title[data-title-en]');
+    if (title) document.title = en ? title.dataset.titleEn : title.dataset.titleZh;
     onLang.forEach(function (f) { f(en); });
     try { localStorage.setItem('lang', lang); } catch (e) {}
   }
@@ -25,6 +27,43 @@
   buttons.forEach(function (b) {
     b.addEventListener('click', function () { setLang(b.dataset.setLang); });
   });
+
+  // Light/dark: follow the system until the visitor picks one.
+  var themeBtn = document.querySelector('.theme');
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+  var lightMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var onTheme = [];
+  // Kept here instead of read from the CSS: Safari can run this before the stylesheet has loaded.
+  var COLORS = {
+    dark: { bg: '#16181C', line: '200,210,225', dot: '220,228,240' }, // bg is --bg in style.css
+    light: { bg: '#F7F8FA', line: '70,90,125', dot: '70,90,125' }
+  };
+
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    if (themeColor) themeColor.content = COLORS[theme].bg;
+    onTheme.forEach(function (f) { f(); });
+  }
+  function savedTheme() {
+    try {
+      var t = localStorage.getItem('theme');
+      return t === 'light' || t === 'dark' ? t : '';
+    } catch (e) { return ''; }
+  }
+
+  setTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      setTheme(next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  }
+  if (lightMq && lightMq.addEventListener) {
+    lightMq.addEventListener('change', function () {
+      if (!savedTheme()) setTheme(lightMq.matches ? 'light' : 'dark');
+    });
+  }
 
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     var original = btn.innerHTML;
@@ -106,13 +145,14 @@
   }
 
   function draw() {
+    var c = COLORS[root.dataset.theme];
     ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < pts.length; i++) {
       for (var j = i + 1; j < pts.length; j++) {
         var dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
         var d = Math.sqrt(dx * dx + dy * dy);
         if (d < LINK) {
-          ctx.strokeStyle = 'rgba(200,210,225,' + (0.32 * (1 - d / LINK)).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + c.line + ',' + (0.32 * (1 - d / LINK)).toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(pts[i].x, pts[i].y);
@@ -121,7 +161,7 @@
         }
       }
     }
-    ctx.fillStyle = 'rgba(220,228,240,0.75)';
+    ctx.fillStyle = 'rgba(' + c.dot + ',0.75)';
     for (var k = 0; k < pts.length; k++) {
       ctx.beginPath();
       ctx.arc(pts[k].x, pts[k].y, pts[k].r, 0, Math.PI * 2);
@@ -149,6 +189,7 @@
     raf = requestAnimationFrame(step);
   }
 
+  onTheme.push(draw);
   resize();
   start();
   window.addEventListener('resize', resize);
